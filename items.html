@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt — Items</title>
+  <link rel="icon" type="image/jpeg" href="assets/findit-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="navbar" id="siteHeader"></header>
+
+  <main class="container main-section page-top">
+    <div class="section-header">
+      <div>
+        <button type="button" class="btn btn-ghost" onclick="goBack()" style="margin-bottom:0.75rem;">← Back</button>
+        <h1 id="pageTitle">Items</h1>
+        <p class="results-meta" id="resultsMeta"></p>
+      </div>
+      <div class="filter-inline">
+        <input type="text" id="searchInput" class="input-inline" placeholder="Search items..." />
+        <select id="locSelect" class="input-inline"></select>
+        <select id="catSelect" class="input-inline">
+          <option value="all">All Categories</option>
+          <option value="ID Card">ID Card</option>
+          <option value="Phone">Phone</option>
+          <option value="Keys">Keys</option>
+          <option value="Bag">Bag</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="items-grid" id="itemsGrid"></div>
+  </main>
+
+
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    // items.html?type=lost or items.html?type=found
+    const type = new URLSearchParams(location.search).get('type') === 'found' ? 'found' : 'lost';
+    const label = type === 'found' ? 'Found' : 'Lost';
+    document.title = `FindIt — ${label} Items`;
+    document.getElementById('pageTitle').textContent = `${label} Items`;
+    document.getElementById('searchInput').placeholder = `Search ${type} items...`;
+    initNavbar(type);
+    populateLocationSelect('locSelect', true);
+    const grid = document.getElementById('itemsGrid');
+    const meta = document.getElementById('resultsMeta');
+    const searchInput = document.getElementById('searchInput');
+    const locSelect = document.getElementById('locSelect');
+    const catSelect = document.getElementById('catSelect');
+
+    function renderItems() {
+      const q = searchInput.value.trim().toLowerCase();
+      const loc = locSelect.value;
+      const cat = catSelect.value;
+      const list = FindItStore.getItems().filter((i) => {
+        if (i.type !== type) return false;
+        if (loc !== 'all' && i.location !== loc) return false;
+        if (cat !== 'all' && i.category !== cat) return false;
+        if (q && !`${i.title} ${i.description} ${i.location}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      meta.textContent = `${list.length} ${type} item ${list.length === 1 ? 'report' : 'reports'}`;
+      grid.innerHTML = list.map(renderItemCard).join('');
+    }
+
+    searchInput.addEventListener('input', renderItems);
+    locSelect.addEventListener('change', renderItems);
+    catSelect.addEventListener('change', renderItems);
+    setupVerifyModal(renderItems);
+    renderItems();
+  </script>
+</body>
+</html>

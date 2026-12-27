@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt — Staff Operations Console</title>
+  <link rel="icon" type="image/jpeg" href="assets/findit-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="staff-console-body">
+  <div class="staff-layout">
+    <!-- Dedicated Staff Sidebar (distinct from student pages) -->
+    <aside class="staff-sidebar">
+      <div class="staff-side-brand">
+        <img src="assets/findit-logo.jpg" alt="FindIt logo" class="brand-logo" />
+        <div>
+          <strong>FindIt</strong>
+          <span>Staff Console</span>
+        </div>
+      </div>
+
+      <nav class="staff-nav">
+        <button class="staff-nav-btn active" data-admin-filter="all">All Reports</button>
+        <button class="staff-nav-btn" data-admin-filter="open">Open Cases</button>
+        <button class="staff-nav-btn" data-admin-filter="closed">Returned &amp; Closed</button>
+      </nav>
+
+      <div class="staff-side-footer">
+        <div class="staff-user" id="staffName">Campus Admin</div>
+        <button class="btn btn-ghost" id="staffLogoutBtn" style="width:100%;">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Staff Workspace -->
+    <main class="staff-main">
+      <div class="section-header">
+        <div>
+          <h1>Staff Case Management</h1>
+          <p class="results-meta">Inspect full unblurred reports, verify private details in person, and close returned items.</p>
+        </div>
+        <input type="text" id="adminSearch" class="input-inline" placeholder="Filter cases..." />
+      </div>
+
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="admin-view" id="adminView"></div>
+    </main>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script>
+    // Strict Guard: redirect non-admins immediately
+    const adminUser = FindItStore.requireAdmin();
+    if (adminUser) {
+      document.getElementById('staffName').textContent = `${adminUser.name} (${adminUser.studentId})`;
+    }
+
+    let statusFilter = 'all';
+    const adminSearch = document.getElementById('adminSearch');
+
+    function renderAdmin() {
+      const allItems = FindItStore.getItems();
+      const openLost = allItems.filter((i) => i.type === 'lost' && i.status === 'open').length;
+      const openFound = allItems.filter((i) => i.type === 'found' && i.status === 'open').length;
+      const matches = FindItStore.computeSmartMatches().length;
+      const closed = allItems.filter((i) => i.status === 'closed').length;
+
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat-card"><span>Open Lost</span><strong>${openLost}</strong></div>
+        <div class="stat-card"><span>Open Found</span><strong>${openFound}</strong></div>
+        <div class="stat-card"><span>Smart Matches</span><strong>${matches}</strong></div>
+        <div class="stat-card"><span>Returned &amp; Closed</span><strong>${closed}</strong></div>
+      `;
+
+      const q = adminSearch.value.trim().toLowerCase();
+      const visible = allItems.filter((i) => {
+        if (statusFilter !== 'all' && i.status !== statusFilter) return false;
+        if (q && !`${i.title} ${i.location} ${i.category} ${i.secretDetail}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('adminView').innerHTML = `
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Item (Full Title)</th>
+              <th>Type</th>
+              <th>Location</th>
+              <th>Private Detail (Staff Only)</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${visible
+              .map(
+                (item) => `
+              <tr>
+                <td><strong>${item.title}</strong><br><small style="color:var(--text-muted)">${item.date}</small></td>
+                <td>${item.type.toUpperCase()}</td>
+                <td>${item.location}</td>
+                <td><code>${item.secretDetail}</code></td>
+                <td><span class="pill ${item.status === 'closed' ? 'pill-closed' : 'pill-found'}">${item.status}</span></td>
+                <td style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                  ${
+                    item.status === 'open'
+                      ? `<button class="btn btn-success" data-close-id="${item.id}">Mark Returned</button>`
+                      : ''
+                  }
+                  <button class="btn btn-ghost" data-del-id="${item.id}">Remove</button>
+                </td>
+              </tr>
+            `
+              )
+              .join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    document.querySelectorAll('[data-admin-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        statusFilter = btn.dataset.adminFilter;
+        document.querySelectorAll('[data-admin-filter]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderAdmin();
+      });
+    });
+
+    adminSearch.addEventListener('input', renderAdmin);
+
+    document.getElementById('staffLogoutBtn').addEventListener('click', () => {
+      FindItStore.logout();
+      window.location.replace('login.html');
+    });
+
+    document.addEventListener('click', (e) => {
+      const closeBtn = e.target.closest('[data-close-id]');
+      if (closeBtn) {
+        FindItStore.closeItem(closeBtn.dataset.closeId);
+        renderAdmin();
+        showToast('Case marked as Returned & Closed.');
+      }
+      const delBtn = e.target.closest('[data-del-id]');
+      if (delBtn) {
+        FindItStore.deleteItem(delBtn.dataset.delId);
+        renderAdmin();
+        showToast('Report removed.');
+      }
+    });
+
+    renderAdmin();
+  </script>
+</body>
+</html>
