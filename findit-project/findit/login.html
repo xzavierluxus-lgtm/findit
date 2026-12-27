@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt — Student Sign In &amp; Register</title>
+  <link rel="icon" type="image/jpeg" href="assets/findit-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="lamp-page lamp-off">
+  <header class="navbar login-navbar" id="loginNavbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <img src="assets/findit-logo.jpg" alt="FindIt logo" class="brand-logo" />
+        <span class="brand-name">Find<span class="brand-accent">It</span></span>
+        <span class="brand-tag">Smart Lost &amp; Found</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container lamp-login-page">
+    <!-- Interactive Pull-Cord Lamp Scene -->
+    <div class="lamp-scene" id="scene">
+      <div class="lamp-glow"></div>
+      <svg viewBox="0 0 240 330" role="img" aria-label="Desk lamp with a pull cord">
+        <defs>
+          <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffd45c" stop-opacity=".55" />
+            <stop offset="1" stop-color="#ffd45c" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <polygon id="cone" points="66,128 174,128 250,320 -10,320" fill="url(#cg)" />
+        <ellipse cx="120" cy="318" rx="52" ry="8" fill="#cbd5e1" />
+        <rect x="115" y="128" width="10" height="190" rx="3" fill="#64748b" />
+        <circle id="bulb" cx="120" cy="130" r="11" />
+        <polygon id="shade" points="80,44 160,44 178,128 62,128" />
+        <rect x="108" y="34" width="24" height="12" rx="4" fill="#64748b" />
+        <g>
+          <line id="cline" x1="150" y1="128" x2="150" y2="215" stroke="#64748b" stroke-width="2" stroke-linecap="round" />
+          <circle id="bead" cx="150" cy="222" r="8" fill="#e8a317" stroke="#fff3cf" stroke-width="1.5" />
+          <circle id="hit" cx="150" cy="222" r="26" fill="transparent" tabindex="0" role="button" aria-label="Pull the lamp cord" />
+        </g>
+      </svg>
+      <div class="lamp-hint" id="hint">Drag the cord down to switch on</div>
+    </div>
+
+    <!-- FindIt Login & Student Registration Card (unlocks when lamp is switched on) -->
+    <div class="lamp-card locked" id="card">
+      <span class="campus-access-badge">🎓 FindIt Campus Access</span>
+      <h2 class="lamp-title">Welcome to FindIt.</h2>
+      <p class="modal-subtitle">Sign in or register with your campus student account.</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" type="button">Sign In</button>
+        <button class="auth-tab" id="tabRegister" type="button">Create Student Account</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="loginForm" class="stack-form">
+        <div class="form-group">
+          <label for="loginRole">Sign in as</label>
+          <select id="loginRole">
+            <option value="student">Student</option>
+            <option value="admin">Admin / Campus Staff</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="loginEmail">Campus Email</label>
+          <input type="email" id="loginEmail" required placeholder="you@campus.edu" />
+        </div>
+        <div class="form-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <label for="loginPassword">Password</label>
+            <button type="button" class="text-btn" id="openForgotBtn">Forgot password?</button>
+          </div>
+          <input id="loginPassword" type="password" required placeholder="••••••••" />
+        </div>
+        <p class="form-error hidden" id="loginError"></p>
+        <button type="submit" class="btn btn-primary">Sign In to FindIt</button>
+
+        <div class="demo-inline">
+          <span>Demo:</span>
+          <button type="button" class="text-btn" id="fillStudentDemo">Student</button>
+          <span>•</span>
+          <button type="button" class="text-btn" id="fillAdminDemo">Admin</button>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="stack-form hidden">
+        <div class="form-group">
+          <label for="regName">Full Name</label>
+          <input type="text" id="regName" required placeholder="e.g. Jordan Mensah" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="regEmail">Campus Email</label>
+            <input type="email" id="regEmail" required placeholder="jordan@campus.edu" />
+          </div>
+          <div class="form-group">
+            <label for="regStudentId">Student ID</label>
+            <input type="text" id="regStudentId" required placeholder="e.g. 20251042" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password</label>
+          <input type="password" id="regPassword" required minlength="6" placeholder="At least 6 characters" />
+        </div>
+        <p class="form-error hidden" id="regError"></p>
+        <button type="submit" class="btn btn-primary">Register Student Account</button>
+      </form>
+
+      <!-- Forgot Password Flow -->
+      <div id="forgotPane" class="stack-form hidden">
+        <form id="forgotEmailForm" class="stack-form">
+          <div class="form-group">
+            <label for="forgotEmail">Enter your Campus Email</label>
+            <input type="email" id="forgotEmail" required placeholder="you@campus.edu" />
+          </div>
+          <p class="form-error hidden" id="forgotError"></p>
+          <button type="submit" class="btn btn-primary">Send Verification Code</button>
+        </form>
+
+        <form id="forgotVerifyForm" class="stack-form hidden">
+          <div class="demo-email-banner" id="demoEmailBanner"></div>
+          <div class="form-group">
+            <label for="resetCode">6-Digit Email Code</label>
+            <input type="text" id="resetCode" required maxlength="6" placeholder="e.g. 482910" />
+          </div>
+          <div class="form-group">
+            <label for="resetNewPass">New Password</label>
+            <input type="password" id="resetNewPass" required minlength="6" placeholder="At least 6 characters" />
+          </div>
+          <p class="form-error hidden" id="resetError"></p>
+          <button type="submit" class="btn btn-primary">Confirm Code &amp; Change Password</button>
+        </form>
+
+        <button type="button" class="text-btn" id="backToLoginBtn" style="align-self:flex-start;">← Back to Sign In</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/store.js"></script>
+  <script>
+    // If already signed in, skip the login page so Back/refresh stays inside the app
+    const existingUser = FindItStore.getCurrentUser();
+    if (existingUser) {
+      window.location.replace(existingUser.role === 'admin' ? 'admin.html' : 'index.html');
+    }
+
+    // 1. Pull-Cord Lamp Interaction
+    (function () {
+      var scene = document.getElementById('scene');
+      var svg   = scene.querySelector('svg');
+      var bead  = document.getElementById('bead');
+      var line  = document.getElementById('cline');
+      var hit   = document.getElementById('hit');
+      var card  = document.getElementById('card');
+      var hint  = document.getElementById('hint');
+
+      var BASE_Y = 222, MAX_PULL = 70, THRESHOLD = 30;
+      var dragging = false, startY = 0, pull = 0, lit = false;
+
+      function draw(p) {
+        line.setAttribute('y2', BASE_Y - 5 + p);
+        bead.setAttribute('cy', BASE_Y + p);
+        hit.setAttribute('cy', BASE_Y + p);
+      }
+
+      function svgY(e) {
+        var pt = svg.createSVGPoint();
+        pt.x = e.clientX;
+        pt.y = e.clientY;
+        return pt.matrixTransform(svg.getScreenCTM().inverse()).y;
+      }
+
+      function setLamp(on) {
+        lit = on;
+        document.body.classList.toggle('lamp-off', !on);
+        scene.classList.toggle('lit', on);
+        card.classList.toggle('locked', !on);
+        hint.textContent = on ? 'Drag the cord down to switch off' : 'Drag the cord down to switch on';
+        if (on) {
+          setTimeout(function () {
+            try { document.getElementById('loginEmail').focus({ preventScroll: true }); } catch (e) {}
+          }, 300);
+        }
+      }
+
+      function springBack(from) {
+        var t = 0;
+        var timer = setInterval(function () {
+          t++;
+          draw(from * Math.exp(-t / 5) * Math.cos(t / 2.2));
+          if (t > 28) {
+            clearInterval(timer);
+            draw(0);
+          }
+        }, 16);
+      }
+
+      hit.addEventListener('pointerdown', function (e) {
+        dragging = true;
+        startY = svgY(e);
+        hit.setPointerCapture(e.pointerId);
+        hit.style.cursor = 'grabbing';
+        e.preventDefault();
+      });
+
+      hit.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        pull = Math.max(0, Math.min(MAX_PULL, svgY(e) - startY));
+        draw(pull);
+      });
+
+      function release() {
+        if (!dragging) return;
+        dragging = false;
+        hit.style.cursor = 'grab';
+        var from = pull;
+        var fired = pull >= THRESHOLD;
+        pull = 0;
+        springBack(from);
+        if (fired) setLamp(!lit);
+      }
+
+      hit.addEventListener('pointerup', release);
+      hit.addEventListener('pointercancel', release);
+      hit.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          springBack(50);
+          setLamp(!lit);
+        }
+      });
+
+      draw(0);
+    })();
+
+    // 2. FindIt Sign In, Registration & Forgot Password Logic
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const forgotPane = document.getElementById('forgotPane');
+    const forgotEmailForm = document.getElementById('forgotEmailForm');
+    const forgotVerifyForm = document.getElementById('forgotVerifyForm');
+    const loginError = document.getElementById('loginError');
+    const regError = document.getElementById('regError');
+    const forgotError = document.getElementById('forgotError');
+    const resetError = document.getElementById('resetError');
+    let resetTargetEmail = '';
+
+    tabLogin.addEventListener('click', () => {
+      tabLogin.classList.add('active');
+      tabRegister.classList.remove('active');
+      loginForm.classList.remove('hidden');
+      registerForm.classList.add('hidden');
+      forgotPane.classList.add('hidden');
+    });
+
+    tabRegister.addEventListener('click', () => {
+      tabRegister.classList.add('active');
+      tabLogin.classList.remove('active');
+      registerForm.classList.remove('hidden');
+      loginForm.classList.add('hidden');
+      forgotPane.classList.add('hidden');
+    });
+
+    document.getElementById('openForgotBtn').addEventListener('click', () => {
+      loginForm.classList.add('hidden');
+      registerForm.classList.add('hidden');
+      forgotPane.classList.remove('hidden');
+      forgotEmailForm.classList.remove('hidden');
+      forgotVerifyForm.classList.add('hidden');
+      forgotError.classList.add('hidden');
+      resetError.classList.add('hidden');
+    });
+
+    document.getElementById('backToLoginBtn').addEventListener('click', () => {
+      tabLogin.click();
+    });
+
+    forgotEmailForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      forgotError.classList.add('hidden');
+      const email = document.getElementById('forgotEmail').value.trim();
+      const res = FindItStore.requestPasswordReset(email);
+      if (!res.ok) {
+        forgotError.textContent = res.error;
+        forgotError.classList.remove('hidden');
+        return;
+      }
+      resetTargetEmail = res.email;
+      forgotEmailForm.classList.add('hidden');
+      forgotVerifyForm.classList.remove('hidden');
+      document.getElementById('demoEmailBanner').innerHTML =
+        `📧 <strong>Demo Email to ${res.email}:</strong> Your verification code is <strong>${res.code}</strong>`;
+    });
+
+    forgotVerifyForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      resetError.classList.add('hidden');
+      const code = document.getElementById('resetCode').value.trim();
+      const newPass = document.getElementById('resetNewPass').value;
+      const res = FindItStore.resetPasswordWithCode(resetTargetEmail, code, newPass);
+      if (!res.ok) {
+        resetError.textContent = res.error;
+        resetError.classList.remove('hidden');
+        return;
+      }
+      forgotVerifyForm.reset();
+      forgotEmailForm.reset();
+      tabLogin.click();
+      document.getElementById('loginEmail').value = resetTargetEmail;
+      showToast('Password updated! You can now sign in.');
+    });
+
+    document.getElementById('fillStudentDemo').addEventListener('click', () => {
+      tabLogin.click();
+      document.getElementById('loginRole').value = 'student';
+      document.getElementById('loginEmail').value = 'maya@campus.edu';
+      document.getElementById('loginPassword').value = 'password123';
+    });
+
+    document.getElementById('fillAdminDemo').addEventListener('click', () => {
+      tabLogin.click();
+      document.getElementById('loginRole').value = 'admin';
+      document.getElementById('loginEmail').value = 'admin@campus.edu';
+      document.getElementById('loginPassword').value = 'admin123';
+    });
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      loginError.classList.add('hidden');
+      const selectedRole = document.getElementById('loginRole').value;
+      const res = FindItStore.loginUser(
+        document.getElementById('loginEmail').value.trim(),
+        document.getElementById('loginPassword').value
+      );
+      if (!res.ok) {
+        loginError.textContent = res.error;
+        loginError.classList.remove('hidden');
+        return;
+      }
+      if (selectedRole === 'admin' && res.user.role !== 'admin') {
+        FindItStore.logout();
+        loginError.textContent = 'This account is a Student account, not an Admin account.';
+        loginError.classList.remove('hidden');
+        return;
+      }
+      window.location.replace(res.user.role === 'admin' ? 'admin.html' : 'index.html');
+    });
+
+    registerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      regError.classList.add('hidden');
+      const res = FindItStore.registerUser({
+        name: document.getElementById('regName').value.trim(),
+        email: document.getElementById('regEmail').value.trim(),
+        studentId: document.getElementById('regStudentId').value.trim(),
+        password: document.getElementById('regPassword').value,
+      });
+      if (!res.ok) {
+        regError.textContent = res.error;
+        regError.classList.remove('hidden');
+        return;
+      }
+      window.location.replace('index.html');
+    });
+  </script>
+</body>
+</html>

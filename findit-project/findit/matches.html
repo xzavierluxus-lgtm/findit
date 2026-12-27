@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt — Smart Matches</title>
+  <link rel="icon" type="image/jpeg" href="assets/findit-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="navbar" id="siteHeader"></header>
+
+  <main class="container main-section page-top">
+    <div class="section-header">
+      <div>
+        <button type="button" class="btn btn-ghost" onclick="goBack()" style="margin-bottom:0.75rem;">← Back</button>
+        <h1>Smart Matches</h1>
+        <p class="results-meta" id="resultsMeta">Lost &amp; Found pairs scored using CLIP image + Sentence-BERT text + location</p>
+      </div>
+    </div>
+
+    <div class="matches-list" id="matchesView"></div>
+  </main>
+
+
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    initNavbar('matches');
+    const view = document.getElementById('matchesView');
+    const meta = document.getElementById('resultsMeta');
+
+    function renderMatches() {
+      const matches = FindItStore.computeSmartMatches();
+      meta.textContent = `${matches.length} likely ${matches.length === 1 ? 'pair' : 'pairs'} detected`;
+
+      if (matches.length === 0) {
+        view.innerHTML = `<div class="empty-state"><h3>No open matches right now</h3><p>All current pairs have been verified or no opposite reports match yet.</p></div>`;
+        return;
+      }
+
+      view.innerHTML = matches
+        .map(
+          (m) => `
+        <div class="match-card">
+          <div class="match-side">
+            <img class="match-thumb blurred-id" src="${m.lost.image}" alt="${m.lost.category}" onerror="this.src='${FALLBACK_IMG}'" />
+            <div>
+              <span class="pill pill-lost">Lost</span>
+              <h4>${m.lost.category} (Lost)</h4>
+              <p class="card-meta">📍 ${m.lost.location} • ${m.lost.date}</p>
+            </div>
+          </div>
+          <div class="match-center">
+            <div class="match-score">${m.finalScore}% Match</div>
+            <div class="match-breakdown">CLIP: ${m.imageScore}% · Text: ${m.textScore}% ${m.sameLocation ? '· Same Spot' : ''}</div>
+            <button class="btn btn-primary" data-verify-id="${m.found.id}">Verify &amp; Claim</button>
+          </div>
+          <div class="match-side">
+            <img class="match-thumb blurred-id" src="${m.found.image}" alt="${m.found.category}" onerror="this.src='${FALLBACK_IMG}'" />
+            <div>
+              <span class="pill pill-found">Found</span>
+              <h4>${m.found.category} (Found)</h4>
+              <p class="card-meta">📍 ${m.found.location} • ${m.found.date}</p>
+            </div>
+          </div>
+        </div>
+      `
+        )
+        .join('');
+    }
+
+    setupVerifyModal(() => {
+      initNavbar('matches');
+      renderMatches();
+    });
+    renderMatches();
+  </script>
+</body>
+</html>

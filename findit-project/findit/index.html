@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt — Smart Campus Lost &amp; Found</title>
+  <link rel="icon" type="image/jpeg" href="assets/findit-logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="navbar" id="siteHeader"></header>
+
+  <!-- Campus Photography Hero -->
+  <section class="hero">
+    <div class="container hero-content">
+      <span class="hero-eyebrow">🎓 Campus Smart Lost &amp; Found</span>
+      <h1>
+        <span class="text-gradient">FindIt</span> — Reunite lost campus items faster.
+      </h1>
+      <p class="hero-subtitle">
+        Report a lost or found item in seconds. FindIt uses image and text matching to spot likely pairs, alert both people, and verify ownership safely.
+      </p>
+
+      <form class="search-bar" id="homeSearchForm" autocomplete="off">
+        <div class="search-field search-grow">
+          <label for="searchInput">Quick search across campus</label>
+          <input type="text" id="searchInput" placeholder="e.g. black backpack, student ID, iPhone, keys..." />
+        </div>
+        <div class="search-field">
+          <label for="locationFilterSelect">Location</label>
+          <select id="locationFilterSelect"></select>
+        </div>
+        <button type="submit" class="btn btn-primary search-submit">Search</button>
+      </form>
+
+      <div class="quick-chips">
+        <a href="items.html?type=lost" class="chip">Browse Lost Items →</a>
+        <a href="items.html?type=found" class="chip">Browse Found Items →</a>
+        <a href="matches.html" class="chip">View Smart Matches →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5-Step How FindIt Works -->
+  <section class="steps-strip">
+    <div class="container steps-grid">
+      <div class="step-pill"><span>1</span> Report Lost or Found</div>
+      <div class="step-pill"><span>2</span> Image + Text Matching</div>
+      <div class="step-pill"><span>3</span> Instant Match Alerts</div>
+      <div class="step-pill"><span>4</span> Private Detail Check</div>
+      <div class="step-pill"><span>5</span> Returned &amp; Closed</div>
+    </div>
+  </section>
+
+  <!-- Clean Homepage Preview: Recent Reports Only -->
+  <main class="container main-section">
+    <div class="section-header">
+      <div>
+        <h2>Recent Campus Reports</h2>
+        <p class="results-meta" id="resultsMeta">Latest activity across campus</p>
+      </div>
+      <div class="nav-actions">
+        <a href="items.html?type=lost" class="btn btn-ghost">All Lost</a>
+        <a href="items.html?type=found" class="btn btn-ghost">All Found</a>
+      </div>
+    </div>
+
+    <div class="items-grid" id="itemsGrid"></div>
+  </main>
+
+  <!-- Report Item Modal -->
+  <div class="modal-backdrop hidden" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="modal-card">
+      <button class="modal-close" id="closeReportModal" aria-label="Close modal">&times;</button>
+      <h2 id="reportModalTitle">Report a Lost or Found Item</h2>
+      <p class="modal-subtitle">FindIt automatically checks opposite reports using image &amp; text matching.</p>
+      <form id="reportForm" class="stack-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="repType">Report Type</label>
+            <select id="repType">
+              <option value="lost">I Lost Something</option>
+              <option value="found">I Found Something</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="repCategory">Category</label>
+            <select id="repCategory">
+              <option value="Bag">Bag</option>
+              <option value="Phone">Phone</option>
+              <option value="Keys">Keys</option>
+              <option value="ID Card">ID Card</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="repTitle">Item Name</label>
+            <input type="text" id="repTitle" required placeholder="e.g. Black North Face Backpack" />
+          </div>
+          <div class="form-group">
+            <label for="repLocation">Campus Location</label>
+            <select id="repLocation"></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="repDate">Date Lost / Found</label>
+            <input type="date" id="repDate" required />
+          </div>
+          <div class="form-group">
+            <label for="repImage">Photo URL (optional)</label>
+            <input type="url" id="repImage" placeholder="https://images.unsplash.com/..." />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="repDescription">Description</label>
+          <textarea id="repDescription" rows="2" required placeholder="Color, brand, scratches, or landmarks..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="repSecret">Private Verification Detail (kept hidden)</label>
+          <input type="text" id="repSecret" required placeholder="e.g. Red keychain inside front pocket" />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="cancelReportModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 FindIt — Smart Campus Lost &amp; Found System.</p>
+      <div class="footer-links">
+        <a href="login.html">Student Login / Register</a>
+        <span>•</span>
+        <a href="matches.html">Smart Matches</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    initNavbar('home');
+    populateLocationSelect('locationFilterSelect', true);
+    populateLocationSelect('repLocation', false);
+
+    const grid = document.getElementById('itemsGrid');
+    const resultsMeta = document.getElementById('resultsMeta');
+    const searchInput = document.getElementById('searchInput');
+    const locSelect = document.getElementById('locationFilterSelect');
+
+    function renderHome() {
+      const q = searchInput.value.trim().toLowerCase();
+      const loc = locSelect.value;
+      const filtered = FindItStore.getItems().filter((i) => {
+        if (loc !== 'all' && i.location !== loc) return false;
+        if (q && !`${i.title} ${i.description} ${i.location} ${i.category}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      resultsMeta.textContent = `Showing ${filtered.length} recent reports`;
+      grid.innerHTML = filtered.slice(0, 6).map(renderItemCard).join('');
+    }
+
+    document.getElementById('homeSearchForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      renderHome();
+    });
+    searchInput.addEventListener('input', renderHome);
+    locSelect.addEventListener('change', renderHome);
+
+    // Report modal (requires sign-in or redirects to login)
+    const reportModal = document.getElementById('reportModal');
+    document.getElementById('openReportModalBtn').addEventListener('click', () => {
+      if (!FindItStore.getCurrentUser()) {
+        window.location.href = 'login.html';
+        return;
+      }
+      document.getElementById('repDate').valueAsDate = new Date();
+      reportModal.classList.remove('hidden');
+    });
+    ['closeReportModal', 'cancelReportModal'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', () => reportModal.classList.add('hidden'));
+    });
+
+    document.getElementById('reportForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = FindItStore.getCurrentUser();
+      const newItem = {
+        id: `item-${Date.now()}`,
+        type: document.getElementById('repType').value,
+        category: document.getElementById('repCategory').value,
+        title: document.getElementById('repTitle').value.trim(),
+        location: document.getElementById('repLocation').value,
+        date: document.getElementById('repDate').value,
+        status: 'open',
+        ownerEmail: user ? user.email : 'student@campus.edu',
+        description: document.getElementById('repDescription').value.trim(),
+        secretDetail: document.getElementById('repSecret').value.trim(),
+        secretPrompt: 'Enter the private verification detail to claim this item:',
+        image:
+          document.getElementById('repImage').value.trim() ||
+          'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80',
+      };
+      FindItStore.addItem(newItem);
+      e.target.reset();
+      reportModal.classList.add('hidden');
+      initNavbar('home');
+      renderHome();
+      showToast(`Reported "${newItem.title}"! Check Smart Matches for pairs.`);
+    });
+
+    setupVerifyModal(renderHome);
+    renderHome();
+  </script>
+</body>
+</html>
